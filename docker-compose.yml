@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  producer:
+    build:
+      context: ./producer
+      dockerfile: Dockerfile
+    container_name: grpc-producer
+    ports:
+      - "${PRODUCER_PORT}:${PRODUCER_PORT}"
+    environment:
+      - PORT=${PRODUCER_PORT}
+    networks:
+      - grpc-network
+
+  consumer:
+    build:
+      context: ./consumer
+      dockerfile: Dockerfile
+    container_name: grpc-consumer
+    ports:
+      - "${CONSUMER_PORT}:${CONSUMER_PORT}"
+    environment:
+      - PRODUCER_URL=producer:${PRODUCER_PORT}
+      - PORT=${CONSUMER_PORT}
+    depends_on:
+      - producer
+    networks:
+      - grpc-network
+    restart: on-failure
+
+networks:
+  grpc-network:
+    driver: bridge
